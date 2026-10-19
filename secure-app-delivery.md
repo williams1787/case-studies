@@ -1,0 +1,62 @@
+# Secure delivery for nine in-house web apps built with AI
+
+**At a glance:** I built nine internal web apps with Claude Code (an AI coding assistant) to
+replace paid tools, saving just under **£8,000 a year**. AI-written code needs strong guardrails,
+so every app goes through the same automated security pipeline, behind identity-aware access,
+on hardened containers.
+
+## Problem
+
+- Staff needed tools that off-the-shelf products either didn't fit or charged too much for:
+  [TODO: e.g. help desk, room booking, notices, IT operations portal].
+- I'm an infrastructure engineer, not a software developer. With an AI assistant I could build
+  the apps, but quickly written code can hide security problems, and these apps hold staff and
+  organisational data.
+- So the question was not just "can we build it" but "how do we run it safely".
+
+## Approach
+
+**Build process**
+- Every app follows one written standard: Entra ID single sign-on, roles from Entra, the same
+  security headers, the same container layout. ([entra-sso-react-starter](https://github.com/williams1787/entra-sso-react-starter)
+  is that pattern, made generic.)
+- Changes arrive as pull requests. Nothing reaches the main branch without passing every check.
+
+**Automated gates** ([secure-app-pipeline](https://github.com/williams1787/secure-app-pipeline))
+- Type-checking, unit tests and browser tests against the real containers.
+- Secret scanning (gitleaks), plus dependency and container image scanning (Trivy). A HIGH or
+  CRITICAL vulnerability with a fix available stops the release.
+- Only images that pass every gate are released, and servers deploy only those exact images.
+  Staging updates automatically; production is a deliberate step.
+
+**Running the apps**
+- Containers run as non-root with read-only filesystems and no Linux capabilities, with only the
+  web front end reachable and only through a TLS reverse proxy.
+- The apps sit behind an identity-aware proxy, so users must sign in with Entra ID (and MFA)
+  before any request reaches the app.
+- Merging and deploying need a person, and merges need a fresh MFA approval.
+- CI runs on ephemeral runners on an isolated network, with untrusted work (bots, dependency
+  updates) kept on separate machines.
+- A weekly automated audit re-checks every app, the server and the cloud configuration, and
+  raises issues for anything found.
+
+## Result
+
+- Nine apps in daily use, replacing paid tools: just under **£8,000 a year** saved.
+- Every app on the same pipeline. Secrets and known-vulnerable packages are blocked before they
+  reach production, not found afterwards.
+- [TODO: number of releases, or of issues caught by the gates]
+- The approach is written down, so another engineer (or AI assistant) can work on any app safely.
+
+## What I learned
+
+- AI tools make building fast. The engineering work moves to **guardrails**: standards,
+  automated checks and review.
+- Security controls only work if they are in the pipeline. A checklist people have to remember
+  gets skipped.
+- Treat CI as production infrastructure: it runs code from pull requests, so it needs isolation
+  like any other server.
+- Being open about using AI, and showing the controls around it, builds more trust than hiding it.
+
+**Skills:** DevSecOps, GitHub Actions, Docker, Entra ID / OAuth, Zero Trust access, supply-chain
+security (secret and vulnerability scanning, SBOM), Linux, AI-assisted development.
