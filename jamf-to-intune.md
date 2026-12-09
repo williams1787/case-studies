@@ -1,8 +1,9 @@
-# Moving 470 Apple devices from Jamf to Intune
+# Moving Apple devices from Jamf to Intune
 
-**At a glance:** about 450 iPads and 20 Macs moved from Jamf Pro to Microsoft Intune at a UK
-secondary school. That's one management console instead of two, single sign-on on the Macs,
-and about **£3,700 a year saved** on licences.
+**At a glance:** at a UK secondary school I'm moving the Apple estate from Jamf Pro to Microsoft
+Intune. The pupil iPads and the new Mac minis are done, with single sign-on on the Macs. Staff
+iPads are next, and the old iMacs are being replaced instead of migrated. Once Jamf is retired the
+school saves about **£3,700 a year** on licences and manages every device from one console.
 
 ## Problem
 
@@ -18,27 +19,27 @@ and about **£3,700 a year saved** on licences.
 
 1. **Inventory and mapping.** Exported every Jamf configuration profile, app and restriction, and
    decided for each one: rebuild in Intune, replace with a built-in Intune setting, or drop.
-   [TODO: number of profiles / apps]
 2. **Apple Business Manager.** Created the Intune MDM server in ABM, then reassigned devices in
    batches, so each device enrolled into Intune automatically (Automated Device Enrolment) when
    it was reset.
 3. **Rebuilt the setup in Intune.** Supervised iPad enrolment profiles, Wi-Fi, restrictions,
    home-screen layouts, and apps through Apps and Books (VPP) licences assigned in Intune.
-4. **Macs with Platform SSO.** Enrolled the Macs with Entra ID Platform SSO, so staff sign in to the
-   Mac with their Microsoft 365 account and get single sign-on to Microsoft apps and the browser.
-5. **Scheduled around the school day.** iPads were wiped and re-enrolled in batches
-   [TODO: confirm batching (by year group?) and timeline], so no class was without devices.
-6. **Compliance and Conditional Access.** Compliance policies (OS version, passcode, not
-   jailbroken) feed Conditional Access, so a non-compliant device can't reach school data.
+4. **Macs with Platform SSO.** Enrolled the new Mac minis with Entra ID Platform SSO, so users sign
+   in to the Mac with their Microsoft 365 account and get single sign-on to Microsoft apps and the
+   browser. The old iMacs are near the end of their life, so they are being replaced, not migrated.
+5. **Scheduled around the school day.** iPads were wiped and re-enrolled in batches, so no class
+   was without devices.
+6. **Compliance.** Compliance policies (OS version, passcode, not jailbroken) report each device's
+   state to Entra ID, ready for Conditional Access.
 
 ## Result
 
-- 450 iPads and 20 Macs managed in Intune; Jamf retired.
-- About **£3,700 a year** saved on licences.
-- One place to manage, report and troubleshoot every device.
-- Apple devices now report compliance to Entra ID, ready for Conditional Access and Cyber
-  Essentials evidence.
-- [TODO: any outstanding devices, help desk impact, time saved]
+- Pupil iPads and the new Mac minis managed in Intune, with hundreds of iPads reporting as
+  compliant.
+- One place to manage, report and troubleshoot those devices.
+- Apple devices report compliance to Entra ID, ready for Conditional Access and Cyber Essentials
+  evidence.
+- **Next:** move the staff iPads, then retire Jamf and its licence (about £3,700 a year).
 
 ## What I learned
 
@@ -48,6 +49,8 @@ and about **£3,700 a year saved** on licences.
   causes more trouble than it saves.
 - Platform SSO is worth doing at the same time: users get something better, which makes the
   change easier to accept.
+- Don't migrate hardware that's about to be replaced. Spend the effort on the devices that will
+  still be here next year.
 - Keep a short rollback window: don't cancel the old licence until the last batch has been in
   daily use for a while.
 

@@ -1,16 +1,15 @@
 # Hyper-V Replica stopped: an expired certificate, and a riskier problem underneath
 
 **At a glance:** replication between two Hyper-V hosts stopped when the certificate it used
-expired. I restored it, then found that domain controllers were being replicated, which risks
-corrupting Active Directory if a replica is ever used. I fixed both and added monitoring so it
-can't happen silently again.
+expired. I restored it, then found that the domain controllers were being replicated too, which
+risks corrupting Active Directory if a replica is ever brought up. Replication is healthy again,
+and I've set out a safer way to protect the DCs.
 
 ## Problem
 
 - The two Hyper-V hosts used **Hyper-V Replica with certificate-based (HTTPS) authentication**, so
   the disaster-recovery copies of the virtual machines depended on one certificate on each host.
 - The certificate expired and replication stopped for every replicated VM.
-  [TODO: how it was noticed, whether anything alerted, and how long replication had been stopped]
 - So the DR copies were going stale, and the site's recovery plan relied on them.
 
 ## Approach
@@ -20,24 +19,26 @@ can't happen silently again.
    certificate had expired.
 2. **New certificates.** Issued certificates with the right properties for Hyper-V Replica:
    Server *and* Client Authentication purposes, the host's fully qualified name as the subject
-   and in the SAN, trusted by both hosts. [TODO: internal CA or self-signed, validity period]
+   and in the SAN, trusted by both hosts.
 3. **Pointed Hyper-V at them.** Updated the replica server settings and each VM's replication
    to the new thumbprint (`Set-VMReplicationServer`, `Set-VMReplication -CertificateThumbprint`),
    then resumed replication and let it resynchronise.
 4. **Reviewed what was being replicated.** Domain controllers were among the replicated VMs.
    Bringing up an older copy of a DC can cause *USN rollback*: the DC stops replicating correctly
    and AD becomes inconsistent. AD already replicates itself between DCs, so the right DR plan for
-   a DC is another live DC, not a VM replica. I removed the DCs from Hyper-V Replica and
-   documented the recovery steps for AD separately.
-5. **Monitoring.** Added a daily check of replication health on every VM, and an alert 30 days
-   before any replication certificate expires. [TODO: confirm this is in place, or change to "planned"]
+   a DC is another live DC, not a VM replica. I've recommended taking the DCs out of Hyper-V Replica
+   and covering AD recovery with its own plan.
+5. **Monitoring.** Replication health on every VM is now part of the regular server health
+   checks. An alert before any replication certificate expires is planned.
 
 ## Result
 
-- Replication healthy again for every VM that should be replicated. [TODO: number of VMs]
-- DCs protected by AD's own replication instead of a risky VM copy.
-- Certificate expiry and replication failures now raise an alert instead of failing silently.
-- The fix fed into a wider review of server backup and DR, including a regular test failover.
+- Replication healthy again on all nine replicated VMs. It also resynchronised by itself after
+  later power cuts.
+- The USN rollback risk is on record, with a clear recommendation for the DCs.
+- A replication failure is now picked up by routine checks instead of going unnoticed.
+- The fix fed into a wider review of server backup and DR, including plans for a regular test
+  failover.
 
 ## What I learned
 
