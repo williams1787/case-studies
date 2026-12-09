@@ -1,6 +1,6 @@
-# Secure delivery for nine in-house web apps built with AI
+# Secure delivery for ten in-house web apps built with AI
 
-**At a glance:** I built nine internal web apps with Claude Code (an AI coding assistant) to
+**At a glance:** I built ten internal web apps with Claude Code (an AI coding assistant) to
 replace paid tools, saving just under **£8,000 a year**. AI-written code needs strong guardrails,
 so every app goes through the same automated security pipeline, behind identity-aware access,
 on hardened containers.
@@ -9,7 +9,8 @@ on hardened containers.
 
 - Staff needed tools that off-the-shelf products either didn't fit or charged too much for:
   a help desk, room and minibus booking, digital notice boards, classroom IT checks, attendance
-  reporting and an IT operations portal.
+  reporting, ID cards, iPad repair tracking, timetable feeds to SharePoint and an IT
+  operations portal.
 - I'm an infrastructure engineer, not a software developer. With an AI assistant I could build
   the apps, but quickly written code can hide security problems, and these apps hold staff and
   organisational data.
@@ -45,7 +46,7 @@ on hardened containers.
 
 ## Result
 
-- Nine apps in daily use, replacing paid tools: just under **£8,000 a year** saved.
+- Ten apps in daily use, many replacing paid tools: just under **£8,000 a year** saved.
 - Every app on the same pipeline. Secrets and known-vulnerable packages are blocked before they
   reach production, not found afterwards.
 - More than 1,000 pull requests merged through the gates across the apps.

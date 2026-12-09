@@ -1,13 +1,13 @@
 # Apps that maintain themselves, with a person still in charge
 
-**At a glance:** once there were nine in-house apps, keeping them patched and fixing small bugs
+**At a glance:** once there were ten in-house apps, keeping them patched and fixing small bugs
 started to take most of my week. I set up a team of AI agents that works through logged bugs and
 dependency updates overnight. I approve each change, and approved changes test, merge and deploy
 themselves, with automatic rollback. My time goes back to new work.
 
 ## Problem
 
-- Every app needs dependency updates, security fixes and small bug fixes. Across nine apps that is
+- Every app needs dependency updates, security fixes and small bug fixes. Across ten apps that is
   a steady stream of work, and each item needed me to open the code, fix it, merge it and deploy it.
 - Things stalled quietly: an update waiting on a deploy, an alert nobody had seen for a week, or
   "is that fix live yet?"
