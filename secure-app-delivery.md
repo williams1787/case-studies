@@ -8,7 +8,8 @@ on hardened containers.
 ## Problem
 
 - Staff needed tools that off-the-shelf products either didn't fit or charged too much for:
-  [TODO: e.g. help desk, room booking, notices, IT operations portal].
+  a help desk, room and minibus booking, digital notice boards, classroom IT checks, attendance
+  reporting and an IT operations portal.
 - I'm an infrastructure engineer, not a software developer. With an AI assistant I could build
   the apps, but quickly written code can hide security problems, and these apps hold staff and
   organisational data.
@@ -27,14 +28,16 @@ on hardened containers.
 - Secret scanning (gitleaks), plus dependency and container image scanning (Trivy). A HIGH or
   CRITICAL vulnerability with a fix available stops the release.
 - Only images that pass every gate are released, and servers deploy only those exact images.
-  Staging updates automatically; production is a deliberate step.
+  Staging updates automatically, and production follows only after the release has run healthily
+  on staging for a set time.
 
 **Running the apps**
 - Containers run as non-root with read-only filesystems and no Linux capabilities, with only the
   web front end reachable and only through a TLS reverse proxy.
 - The apps sit behind an identity-aware proxy, so users must sign in with Entra ID (and MFA)
   before any request reaches the app.
-- Merging and deploying need a person, and merges need a fresh MFA approval.
+- Every change needs a person's approval of the exact version being merged; a later change
+  cancels the approval.
 - CI runs on ephemeral runners on an isolated network, with untrusted work (bots, dependency
   updates) kept on separate machines.
 - A weekly automated audit re-checks every app, the server and the cloud configuration, and
@@ -45,7 +48,9 @@ on hardened containers.
 - Nine apps in daily use, replacing paid tools: just under **£8,000 a year** saved.
 - Every app on the same pipeline. Secrets and known-vulnerable packages are blocked before they
   reach production, not found afterwards.
-- [TODO: number of releases, or of issues caught by the gates]
+- More than 1,000 pull requests merged through the gates across the apps.
+- Since then, routine maintenance has been automated too: see
+  [Apps that maintain themselves](self-maintaining-apps.md).
 - The approach is written down, so another engineer (or AI assistant) can work on any app safely.
 
 ## What I learned
