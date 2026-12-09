@@ -16,6 +16,24 @@ themselves, with automatic rollback. My time goes back to new work.
 
 ## Approach
 
+```mermaid
+flowchart TD
+    I["Bug, request or<br/>automated finding"] --> P["Operations portal<br/>sorts by risk"]
+    P -->|"sign-in, permissions,<br/>sensitive data"| ME["Stays with me"]
+    P -->|"low risk"| A
+    subgraph A["AI agents, overnight, one item at a time"]
+        direction LR
+        A1["Plan"] --> A2["Write the fix<br/>(read-only access)"]
+        A2 --> A3["Review: security,<br/>quality, accessibility"]
+    end
+    A --> C["Patch check, no AI:<br/>protected files refused,<br/>secrets scanned"]
+    C --> PR["Pull request through<br/>the full pipeline"]
+    PR --> AP["I approve the<br/>exact version"]
+    AP --> D["Merges and deploys itself:<br/>staging, then production"]
+    D -->|"failure: roll back and pause"| P
+    W["Watchdog: a quiet job<br/>raises an issue"] -.-> P
+```
+
 **One place for the work**
 - Bugs, requests and automated findings all go into one operations portal.
 - Each item is sorted by risk. Low-risk items (a dependency patch, a small bug with a clear test)

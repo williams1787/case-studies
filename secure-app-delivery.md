@@ -18,6 +18,23 @@ on hardened containers.
 
 ## Approach
 
+```mermaid
+flowchart LR
+    A["Change<br/>(pull request)"] --> G
+    subgraph G["Automated gates"]
+        direction TB
+        G1["Type-check, unit tests"]
+        G2["Browser tests on<br/>the real containers"]
+        G3["Secret scan"]
+        G4["Dependency and<br/>image vulnerability scan"]
+        G5["SBOM"]
+    end
+    G --> R["Person approves<br/>this exact version"]
+    R --> M["Merge"]
+    M --> S["Staging<br/>(updates itself)"]
+    S -->|"healthy for a set time"| P["Production<br/>(watched, rolls back<br/>on failure)"]
+```
+
 **Build process**
 - Every app follows one written standard: Entra ID single sign-on, roles from Entra, the same
   security headers, the same container layout. ([entra-sso-react-starter](https://github.com/williams1787/entra-sso-react-starter)
@@ -33,6 +50,19 @@ on hardened containers.
   on staging for a set time.
 
 **Running the apps**
+
+```mermaid
+flowchart LR
+    U["Staff browser"] --> Z["Identity-aware proxy<br/>Entra ID sign-in + MFA"]
+    Z --> T["TLS reverse proxy"]
+    subgraph H["Hardened containers"]
+        direction LR
+        W["Web front end<br/>non-root, read-only"] --> API["API<br/>checks Entra roles"]
+        API --> D[("Database")]
+    end
+    T --> W
+```
+
 - Containers run as non-root with read-only filesystems and no Linux capabilities, with only the
   web front end reachable and only through a TLS reverse proxy.
 - The apps sit behind an identity-aware proxy, so users must sign in with Entra ID (and MFA)
@@ -53,6 +83,24 @@ on hardened containers.
 - Since then, routine maintenance has been automated too: see
   [Apps that maintain themselves](self-maintaining-apps.md).
 - The approach is written down, so another engineer (or AI assistant) can work on any app safely.
+
+## What it looks like
+
+Screenshots from local development copies running on **made-up test data** (no real people), with the
+school's logo hidden.
+
+**Attendance: the week at a glance**, replacing a weekly pack of emailed spreadsheets.
+
+![Attendance app: this week's whole-school and year-group attendance](images/attendance-this-week.png)
+
+**Attendance: lists to follow up.** The page says it plainly: a list is a prompt to look, not a finding
+about a child.
+
+![Attendance app: pupils below the persistent absence line](images/attendance-lists.png)
+
+**ID cards: choose who needs a card**, then preview and print.
+
+![ID cards app: choosing staff who need a card](images/idcards-choose.png)
 
 ## What I learned
 
